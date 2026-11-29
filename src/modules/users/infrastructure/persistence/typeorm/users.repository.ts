@@ -37,4 +37,10 @@ export class TypeOrmUsersRepository implements UsersRepository {
       throw error;
     }
   }
+
+  async softDelete(userId: string): Promise<boolean> {
+    const { affected } = await this.usersRepo.softDelete({ id: userId });
+
+    return affected === 1;
+  }
 }

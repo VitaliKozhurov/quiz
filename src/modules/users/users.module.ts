@@ -13,9 +13,10 @@ import { AuthModule } from '../auth/auth.module';
 import { CreateUserUseCase } from './application/commands/create-user';
 import { UsersRepository } from './application/ports/users.repository';
 import { CryptoModule } from '../crypto/crypto.module';
+import { DeleteUserUseCase } from './application/commands/delete-user';
 
 const queryHandlers = [GetUsersQueryHandler];
-const commandHandlers = [CreateUserUseCase];
+const commandHandlers = [CreateUserUseCase, DeleteUserUseCase];
 
 @Module({
   imports: [

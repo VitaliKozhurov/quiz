@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
   Query,
@@ -21,6 +23,7 @@ import {
 } from './schemas/create-user.schema';
 import { uuidParamSchema } from 'src/core/schemas';
 import { CreateUserCommand } from '../application/commands/create-user';
+import { DeleteUserCommand } from '../application/commands/delete-user';
 
 @UseBasicAuth()
 @Controller('sa/users')
@@ -49,7 +52,8 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   delete(@Param('id', { schema: uuidParamSchema }) id: string) {
-    return 'This action returns all cats';
+    return this.commandBus.execute(new DeleteUserCommand(id));
   }
 }

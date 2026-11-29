@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { CreateUserReadModel, CreateUserCommand } from './create-user.command';
 import { UsersRepository } from '../../ports/users.repository';
 import { UserEntity } from '../../../domain/user.entity';
-import { PasswordHasher } from 'src/modules/crypto/ports/password-hasher';
+import { PasswordHasher } from 'src/modules/crypto';
 
 @CommandHandler(CreateUserCommand)
 export class CreateUserUseCase implements ICommandHandler<CreateUserCommand> {
