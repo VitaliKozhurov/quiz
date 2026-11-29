@@ -8,9 +8,16 @@ import { CoreModule } from './core';
 import { AppConfigModule } from './config';
 import { UsersModule } from './modules/users/users.module';
 import { DatabaseModule } from './modules/database/database.module';
+import { CryptoModule } from './modules/crypto/crypto.module';
 
 @Module({
-  imports: [AppConfigModule, CoreModule, DatabaseModule, UsersModule],
+  imports: [
+    AppConfigModule,
+    CoreModule,
+    DatabaseModule,
+    CryptoModule,
+    UsersModule,
+  ],
   controllers: [],
   providers: [
     {

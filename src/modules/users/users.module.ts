@@ -12,6 +12,7 @@ import { UsersQueryRepository } from './application/ports/users.query-repository
 import { AuthModule } from '../auth/auth.module';
 import { CreateUserUseCase } from './application/commands/create-user';
 import { UsersRepository } from './application/ports/users.repository';
+import { CryptoModule } from '../crypto/crypto.module';
 
 const queryHandlers = [GetUsersQueryHandler];
 const commandHandlers = [CreateUserUseCase];
@@ -19,6 +20,7 @@ const commandHandlers = [CreateUserUseCase];
 @Module({
   imports: [
     AuthModule,
+    CryptoModule,
     TypeOrmModule.forFeature([
       UserEntity,
       UserAccountTokenEntity,
