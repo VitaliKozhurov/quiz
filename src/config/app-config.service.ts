@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EnvVariableName, NodeEnv } from './env-variables.enum';
-import { EnvConfig } from './env.schema';
+import { EnvConfig, JwtTtl } from './env.schema';
 
 @Injectable()
 export class AppConfigService {
@@ -12,6 +12,10 @@ export class AppConfigService {
   readonly postgresUser: string;
   readonly postgresPassword: string;
   readonly postgresPort: number;
+  readonly jwtAccessTokenSecret: string;
+  readonly jwtRefreshTokenSecret: string;
+  readonly jwtAccessTokenTTL: JwtTtl;
+  readonly jwtRefreshTokenTTL: JwtTtl;
 
   constructor(private readonly configService: ConfigService<EnvConfig, true>) {
     this.env = this.configService.get(EnvVariableName.NODE_ENV, {
@@ -37,5 +41,29 @@ export class AppConfigService {
     this.postgresPort = this.configService.get(EnvVariableName.POSTGRES_PORT, {
       infer: true,
     });
+    this.jwtAccessTokenSecret = this.configService.get(
+      EnvVariableName.JWT_ACCESS_TOKEN_SECRET,
+      {
+        infer: true,
+      },
+    );
+    this.jwtRefreshTokenSecret = this.configService.get(
+      EnvVariableName.JWT_REFRESH_TOKEN_SECRET,
+      {
+        infer: true,
+      },
+    );
+    this.jwtAccessTokenTTL = this.configService.get(
+      EnvVariableName.JWT_ACCESS_TOKEN_TTL,
+      {
+        infer: true,
+      },
+    );
+    this.jwtRefreshTokenTTL = this.configService.get(
+      EnvVariableName.JWT_REFRESH_TOKEN_TTL,
+      {
+        infer: true,
+      },
+    );
   }
 }
