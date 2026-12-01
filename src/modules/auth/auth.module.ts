@@ -6,8 +6,11 @@ import {
   accessTokenConfigProvider,
   refreshTokenConfigProvider,
 } from './config/jwt';
-import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
-import { JwtAccessGuard } from './guards/jwt-access.guard';
+import { AccessTokenStrategy } from './strategies/access-token.strategy';
+import { AccessTokenGuard } from './guards/access-token.guard';
+import { RefreshTokenStrategy } from './strategies/jwt-refresh.strategy';
+import { RefreshTokenGuard } from './guards/refresh-token.guard';
+import { AuthService } from './services/auth.service';
 
 const jwtProviders = [accessTokenConfigProvider, refreshTokenConfigProvider];
 
@@ -16,10 +19,13 @@ const jwtProviders = [accessTokenConfigProvider, refreshTokenConfigProvider];
   providers: [
     BasicAuthStrategy,
     BasicAuthGuard,
-    JwtAccessStrategy,
-    JwtAccessGuard,
+    AccessTokenStrategy,
+    RefreshTokenStrategy,
+    AccessTokenGuard,
+    RefreshTokenGuard,
+    AuthService,
     ...jwtProviders,
   ],
-  exports: [BasicAuthGuard, JwtAccessGuard],
+  exports: [BasicAuthGuard, AccessTokenGuard],
 })
 export class AuthModule {}

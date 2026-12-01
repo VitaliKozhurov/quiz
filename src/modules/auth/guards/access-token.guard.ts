@@ -5,7 +5,7 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decarator';
 import { DomainException, DomainExceptionCode } from 'src/core/exceptions';
 
 @Injectable()
-export class JwtAccessGuard extends AuthGuard('jwt') {
+export class AccessTokenGuard extends AuthGuard('jwt-access') {
   constructor(private readonly reflector: Reflector) {
     super();
   }

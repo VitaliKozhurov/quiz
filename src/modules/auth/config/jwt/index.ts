@@ -1,6 +1,6 @@
 export {
-  ACCESS_TOKEN_STRATEGY_INJECT_TOKEN,
-  REFRESH_TOKEN_STRATEGY_INJECT_TOKEN,
+  ACCESS_TOKEN_JWT_SERVICE_TOKEN,
+  REFRESH_TOKEN_JWT_SERVICE_TOKEN,
   accessTokenConfigProvider,
   refreshTokenConfigProvider,
 } from './jwt.config';
