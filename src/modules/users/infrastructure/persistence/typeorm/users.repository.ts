@@ -50,6 +50,7 @@ export class TypeOrmUsersRepository implements UsersRepository {
         id: true,
         login: true,
         email: true,
+        passwordHash: true,
         createdAt: true,
       },
       where: [{ login: loginOrEmail }, { email: loginOrEmail }],
