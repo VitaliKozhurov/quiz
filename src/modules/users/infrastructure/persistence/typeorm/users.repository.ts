@@ -43,19 +43,4 @@ export class TypeOrmUsersRepository implements UsersRepository {
 
     return affected === 1;
   }
-
-  async findByLoginOrEmail(loginOrEmail: string): Promise<UserEntity | null> {
-    const user = await this.usersRepo.findOne({
-      select: {
-        id: true,
-        login: true,
-        email: true,
-        passwordHash: true,
-        createdAt: true,
-      },
-      where: [{ login: loginOrEmail }, { email: loginOrEmail }],
-    });
-
-    return user;
-  }
 }

@@ -16,7 +16,6 @@ import {
 import { QueryBus, CommandBus } from '@nestjs/cqrs';
 import { GetUsersQuery } from '../application/queries/get-users';
 import { UserApiMapper } from './mappers/users-api.mapper';
-import { UseBasicAuth } from 'src/modules/auth/decorators';
 import {
   type CreateUserRequestDto,
   createUserSchema,
@@ -24,6 +23,7 @@ import {
 import { uuidParamSchema } from 'src/core/schemas';
 import { CreateUserCommand } from '../application/commands/create-user';
 import { DeleteUserCommand } from '../application/commands/delete-user';
+import { UseBasicAuth } from 'src/modules/auth/basic';
 
 @UseBasicAuth()
 @Controller('sa/users')

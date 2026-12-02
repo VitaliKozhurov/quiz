@@ -4,19 +4,19 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppConfigService } from 'src/config';
 
 @Injectable()
-export class AccessTokenStrategy extends PassportStrategy(
+export class RefreshTokenStrategy extends PassportStrategy(
   Strategy,
-  'jwt-access',
+  'jwt-refresh',
 ) {
   constructor(config: AppConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: config.jwtAccessTokenSecret,
+      secretOrKey: config.jwtRefreshTokenSecret,
       ignoreExpiration: false,
     });
   }
 
-  validate(payload: { userId: string; username: string }) {
-    return { userId: payload.userId, username: payload.username };
+  validate(payload: { id: string; login: string }) {
+    return payload;
   }
 }

@@ -1,5 +1,5 @@
 import { applyDecorators, UseGuards } from '@nestjs/common';
-import { AccessTokenGuard } from '../guards/access-token.guard';
+import { AccessTokenGuard } from './access-token.guard';
 
 export const UseAccessTokenAuth = () => {
   return applyDecorators(UseGuards(AccessTokenGuard));

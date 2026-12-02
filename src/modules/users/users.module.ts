@@ -9,27 +9,25 @@ import {
 } from './infrastructure/persistence';
 import { UserAccountTokenEntity } from './domain/user-account-token.entity';
 import { UsersQueryRepository } from './application/ports/users.query-repository';
-import { AuthModule } from '../auth/auth.module';
 import { CreateUserUseCase } from './application/commands/create-user';
 import { UsersRepository } from './application/ports/users.repository';
 import { CryptoModule } from '../crypto/crypto.module';
 import { DeleteUserUseCase } from './application/commands/delete-user';
+import { UsersExternalService } from './application/services/users-external.service';
+import { BasicAuthModule } from '../auth/basic';
 
 const queryHandlers = [GetUsersQueryHandler];
 const commandHandlers = [CreateUserUseCase, DeleteUserUseCase];
 
 @Module({
   imports: [
-    AuthModule,
+    BasicAuthModule,
     CryptoModule,
     TypeOrmModule.forFeature([
       UserEntity,
       UserAccountTokenEntity,
-      // UserConfirmationEntity,
-      // UserPasswordRecoveryEntity,
       // UserDeviceSessionEntity,
     ]),
-    // CryptoModule,
     // JwtModule,
     // ThrottlerModule.forRoot({ throttlers: [{ ttl: 10000, limit: 5 }] }),
     // NotificationsModule,
@@ -38,9 +36,10 @@ const commandHandlers = [CreateUserUseCase, DeleteUserUseCase];
   providers: [
     ...queryHandlers,
     ...commandHandlers,
+    UsersExternalService,
     { provide: UsersQueryRepository, useClass: TypeOrmUsersQueryRepository },
     { provide: UsersRepository, useClass: TypeOrmUsersRepository },
   ],
-  exports: [],
+  exports: [UsersExternalService],
 })
 export class UsersModule {}

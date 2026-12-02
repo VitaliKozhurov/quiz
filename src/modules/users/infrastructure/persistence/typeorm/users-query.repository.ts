@@ -11,6 +11,7 @@ import {
 } from 'src/core/query';
 import { Injectable } from '@nestjs/common';
 import { UsersQueryRepository } from '../../../application/ports/users.query-repository';
+import { UserCredentialsReadModel } from '../../../application/queries/get-user-credentials';
 
 @Injectable()
 export class TypeOrmUsersQueryRepository implements UsersQueryRepository {
@@ -61,5 +62,22 @@ export class TypeOrmUsersQueryRepository implements UsersQueryRepository {
     });
 
     return paginatedResult;
+  }
+
+  async findByLoginOrEmail(
+    loginOrEmail: string,
+  ): Promise<UserCredentialsReadModel | null> {
+    const user = await this.usersRepo.findOne({
+      select: {
+        id: true,
+        login: true,
+        email: true,
+        passwordHash: true,
+        isEmailVerified: true,
+      },
+      where: [{ login: loginOrEmail }, { email: loginOrEmail }],
+    });
+
+    return user;
   }
 }
