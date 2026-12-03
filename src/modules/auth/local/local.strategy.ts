@@ -9,6 +9,11 @@ import {
 import { UsersExternalService } from 'src/modules/users/application/services';
 import z from 'zod';
 
+export type LocalAuthUser = {
+  id: string;
+  login: string;
+};
+
 const schema = z.object({
   loginOrEmail: z.string().min(1, { error: 'Field validation error' }),
   password: z.string().min(1, { error: 'Field validation error' }),
@@ -22,7 +27,10 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
     });
   }
 
-  async validate(loginOrEmail: string, password: string) {
+  async validate(
+    loginOrEmail: string,
+    password: string,
+  ): Promise<LocalAuthUser> {
     const res = schema.safeParse({ loginOrEmail, password });
 
     if (!res.success) {
@@ -34,7 +42,7 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
         }),
       );
 
-      new BadRequestDomainException(extensions);
+      throw new BadRequestDomainException(extensions);
     }
 
     const user = await this.usersExternalService.verifyUser({
