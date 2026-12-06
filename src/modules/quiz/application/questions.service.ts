@@ -1,23 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import {
   BadRequestDomainException,
   DomainException,
   DomainExceptionCode,
 } from 'src/core/exceptions';
-import {
-  createPaginatedResult,
-  toTypeOrmPaginationOptions,
-} from 'src/core/query';
-import { FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { QuestionsRepository } from './ports/questions.repository';
+import { QuestionsQueryRepository } from './ports/questions.query-repository';
 import { QuestionEntity } from '../domain/question.entity';
 import { QuestionInput, QuestionsQuery } from '../api/question.schemas';
 
 @Injectable()
 export class QuestionsService {
   constructor(
-    @InjectRepository(QuestionEntity)
-    private readonly questions: Repository<QuestionEntity>,
+    private readonly questions: QuestionsRepository,
+    private readonly queryRepository: QuestionsQueryRepository,
   ) {}
 
   private view(question: QuestionEntity) {
@@ -32,29 +28,16 @@ export class QuestionsService {
   }
 
   async create(input: QuestionInput) {
-    const question = this.questions.create({ ...input, published: false });
+    const question = this.questions.create(input);
     return this.view(await this.questions.save(question));
   }
 
   async findAll(query: QuestionsQuery) {
-    const where: FindOptionsWhere<QuestionEntity> = {};
-    if (query.bodySearchTerm) where.body = ILike(`%${query.bodySearchTerm}%`);
-    if (query.publishedStatus !== 'all')
-      where.published = query.publishedStatus === 'published';
-    const [items, totalCount] = await this.questions.findAndCount({
-      where,
-      order: { [query.sortBy]: query.sortDirection },
-      ...toTypeOrmPaginationOptions(query),
-    });
-    return createPaginatedResult({
-      items: items.map((item) => this.view(item)),
-      totalCount,
-      paginatedParams: query,
-    });
+    return this.queryRepository.findAll(query);
   }
 
   private async findOne(id: string) {
-    const question = await this.questions.findOneBy({ id });
+    const question = await this.questions.findOne(id);
     if (!question)
       throw new DomainException({
         code: DomainExceptionCode.NOT_FOUND_ERROR,
@@ -90,7 +73,7 @@ export class QuestionsService {
   async delete(id: string) {
     await this.findOne(id);
     const result = await this.questions.softDelete(id);
-    if (!result.affected)
+    if (!result)
       throw new DomainException({
         code: DomainExceptionCode.NOT_FOUND_ERROR,
         message: 'Question not found',

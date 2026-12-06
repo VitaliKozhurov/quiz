@@ -12,54 +12,72 @@ import {
 } from '@nestjs/common';
 import { uuidParamSchema } from 'src/core/schemas';
 import { UseBasicAuth } from 'src/modules/auth/basic';
-import { QuestionsService } from '../application/questions.service';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
-  publishQuestionSchema,
+  CreateQuestionCommand,
+  UpdateQuestionCommand,
+  PublishQuestionCommand,
+  DeleteQuestionCommand,
+} from '../application/commands/question.commands';
+import { GetQuestionsQuery } from '../application/queries/get-questions.query';
+import {
+  type GetQuestionsQueryDto,
+  getQuestionsQuerySchema,
+} from './schemas/get-questions.schema';
+import {
   questionInputSchema,
-  questionsQuerySchema,
-} from './question.schemas';
-import type {
-  PublishQuestionInput,
-  QuestionInput,
-  QuestionsQuery,
-} from './question.schemas';
+  type QuestionInputRequestDto,
+} from './schemas/question-input.schema';
+import {
+  type PublishQuestionRequestDto,
+  publishQuestionSchema,
+} from './schemas/publish-question.schema';
 
 @UseBasicAuth()
 @Controller('sa/quiz/questions')
 export class QuestionsController {
-  constructor(private readonly questions: QuestionsService) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+  ) {}
 
   @Get()
-  findAll(@Query({ schema: questionsQuerySchema }) query: QuestionsQuery) {
-    return this.questions.findAll(query);
+  findAll(
+    @Query({ schema: getQuestionsQuerySchema }) query: GetQuestionsQueryDto,
+  ) {
+    return this.queryBus.execute(new GetQuestionsQuery(query));
   }
 
   @Post()
-  create(@Body({ schema: questionInputSchema }) input: QuestionInput) {
-    return this.questions.create(input);
+  create(
+    @Body({ schema: questionInputSchema }) input: QuestionInputRequestDto,
+  ) {
+    return this.commandBus.execute(new CreateQuestionCommand(input));
   }
 
   @Put(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   update(
     @Param('id', { schema: uuidParamSchema }) id: string,
-    @Body({ schema: questionInputSchema }) input: QuestionInput,
+    @Body({ schema: questionInputSchema }) input: QuestionInputRequestDto,
   ) {
-    return this.questions.update(id, input);
+    return this.commandBus.execute(new UpdateQuestionCommand(id, input));
   }
 
   @Put(':id/publish')
   @HttpCode(HttpStatus.NO_CONTENT)
   publish(
     @Param('id', { schema: uuidParamSchema }) id: string,
-    @Body({ schema: publishQuestionSchema }) input: PublishQuestionInput,
+    @Body({ schema: publishQuestionSchema }) input: PublishQuestionRequestDto,
   ) {
-    return this.questions.publish(id, input.published);
+    return this.commandBus.execute(
+      new PublishQuestionCommand(id, input.published),
+    );
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   delete(@Param('id', { schema: uuidParamSchema }) id: string) {
-    return this.questions.delete(id);
+    return this.commandBus.execute(new DeleteQuestionCommand(id));
   }
 }
