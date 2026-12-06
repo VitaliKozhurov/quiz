@@ -11,6 +11,7 @@ import { DatabaseModule } from './modules/database/database.module';
 import { CryptoModule } from './modules/crypto/crypto.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TestsModule } from './modules/tests/tests.module';
+import { QuizModule } from './modules/quiz/quiz.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { TestsModule } from './modules/tests/tests.module';
     UsersModule,
     AuthModule,
     TestsModule,
+    QuizModule,
   ],
   controllers: [],
   providers: [
