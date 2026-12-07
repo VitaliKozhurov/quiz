@@ -8,13 +8,15 @@ import { BasicAuthModule } from '../auth/basic';
 import { QuestionsController } from './api/questions.controller';
 import { QuestionsService } from './application/questions.service';
 import {
-  CreateQuestionHandler,
-  UpdateQuestionHandler,
   PublishQuestionHandler,
   DeleteQuestionHandler,
 } from './application/commands/question.commands';
 import { GetQuestionsHandler } from './application/queries/get-questions.query';
 import { QuestionEntity } from './domain/question.entity';
+import { CreateQuestionUseCase } from './application/commands/create-question';
+import { UpdateQuestionUseCase } from './application/commands/update-question';
+
+const commandHandlers = [CreateQuestionUseCase, UpdateQuestionUseCase];
 
 @Module({
   imports: [BasicAuthModule, TypeOrmModule.forFeature([QuestionEntity])],
@@ -26,8 +28,7 @@ import { QuestionEntity } from './domain/question.entity';
       provide: QuestionsQueryRepository,
       useClass: TypeOrmQuestionsQueryRepository,
     },
-    CreateQuestionHandler,
-    UpdateQuestionHandler,
+    ...commandHandlers,
     PublishQuestionHandler,
     DeleteQuestionHandler,
     GetQuestionsHandler,

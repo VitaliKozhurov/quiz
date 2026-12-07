@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { QuestionsRepository } from '../../../application/ports/questions.repository';
 import { QuestionEntity } from '../../../domain/question.entity';
 
@@ -10,15 +10,26 @@ export class TypeOrmQuestionsRepository implements QuestionsRepository {
     @InjectRepository(QuestionEntity)
     private readonly questions: Repository<QuestionEntity>,
   ) {}
-  create(input: Pick<QuestionEntity, 'body' | 'correctAnswers'>) {
-    return this.questions.create({ ...input, published: false });
-  }
   save(question: QuestionEntity) {
     return this.questions.save(question);
   }
+
+  async update(
+    id: string,
+    input: Pick<QuestionEntity, 'body' | 'correctAnswers'>,
+  ): Promise<boolean> {
+    const { affected } = await this.questions.update(
+      { id, deletedAt: IsNull(), published: false },
+      { body: input.body, correctAnswers: input.correctAnswers },
+    );
+
+    return affected === 1;
+  }
+
   findOne(id: string) {
     return this.questions.findOneBy({ id });
   }
+
   async softDelete(id: string) {
     const result = await this.questions.softDelete(id);
     return !!result.affected;

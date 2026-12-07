@@ -46,16 +46,6 @@ export class QuestionsService {
     return question;
   }
 
-  async update(id: string, input: QuestionInput) {
-    const question = await this.findOne(id);
-    if (question.published)
-      throw new BadRequestDomainException([
-        { field: 'published', message: 'Published questions cannot be edited' },
-      ]);
-    Object.assign(question, input);
-    await this.questions.save(question);
-  }
-
   async publish(id: string, published: boolean) {
     const question = await this.findOne(id);
     if (published && question.correctAnswers.length === 0) {

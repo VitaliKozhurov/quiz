@@ -14,8 +14,6 @@ import { uuidParamSchema } from 'src/core/schemas';
 import { UseBasicAuth } from 'src/modules/auth/basic';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
-  CreateQuestionCommand,
-  UpdateQuestionCommand,
   PublishQuestionCommand,
   DeleteQuestionCommand,
 } from '../application/commands/question.commands';
@@ -32,6 +30,8 @@ import {
   type PublishQuestionRequestDto,
   publishQuestionSchema,
 } from './schemas/publish-question.schema';
+import { CreateQuestionCommand } from '../application/commands/create-question';
+import { UpdateQuestionCommand } from '../application/commands/update-question';
 
 @UseBasicAuth()
 @Controller('sa/quiz/questions')
