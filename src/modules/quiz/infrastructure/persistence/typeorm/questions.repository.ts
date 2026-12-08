@@ -26,6 +26,15 @@ export class TypeOrmQuestionsRepository implements QuestionsRepository {
     return affected === 1;
   }
 
+  async updatePublishState(id: string, published: boolean): Promise<boolean> {
+    const { affected } = await this.questions.update(
+      { id, deletedAt: IsNull() },
+      { published },
+    );
+
+    return affected === 1;
+  }
+
   findOne(id: string) {
     return this.questions.findOneBy({ id });
   }

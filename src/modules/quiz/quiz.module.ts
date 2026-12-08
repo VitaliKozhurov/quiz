@@ -7,16 +7,19 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BasicAuthModule } from '../auth/basic';
 import { QuestionsController } from './api/questions.controller';
 import { QuestionsService } from './application/questions.service';
-import {
-  PublishQuestionHandler,
-  DeleteQuestionHandler,
-} from './application/commands/question.commands';
 import { GetQuestionsHandler } from './application/queries/get-questions.query';
 import { QuestionEntity } from './domain/question.entity';
 import { CreateQuestionUseCase } from './application/commands/create-question';
 import { UpdateQuestionUseCase } from './application/commands/update-question';
+import { PublishQuestionUseCase } from './application/commands/publish-question';
+import { DeleteQuestionUseCase } from './application/commands/delete-question';
 
-const commandHandlers = [CreateQuestionUseCase, UpdateQuestionUseCase];
+const commandHandlers = [
+  CreateQuestionUseCase,
+  UpdateQuestionUseCase,
+  PublishQuestionUseCase,
+  DeleteQuestionUseCase,
+];
 
 @Module({
   imports: [BasicAuthModule, TypeOrmModule.forFeature([QuestionEntity])],
@@ -29,8 +32,6 @@ const commandHandlers = [CreateQuestionUseCase, UpdateQuestionUseCase];
       useClass: TypeOrmQuestionsQueryRepository,
     },
     ...commandHandlers,
-    PublishQuestionHandler,
-    DeleteQuestionHandler,
     GetQuestionsHandler,
   ],
 })

@@ -13,10 +13,6 @@ import {
 import { uuidParamSchema } from 'src/core/schemas';
 import { UseBasicAuth } from 'src/modules/auth/basic';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  PublishQuestionCommand,
-  DeleteQuestionCommand,
-} from '../application/commands/question.commands';
 import { GetQuestionsQuery } from '../application/queries/get-questions.query';
 import {
   type GetQuestionsQueryDto,
@@ -32,6 +28,8 @@ import {
 } from './schemas/publish-question.schema';
 import { CreateQuestionCommand } from '../application/commands/create-question';
 import { UpdateQuestionCommand } from '../application/commands/update-question';
+import { PublishQuestionCommand } from '../application/commands/publish-question';
+import { DeleteQuestionCommand } from '../application/commands/delete-question';
 
 @UseBasicAuth()
 @Controller('sa/quiz/questions')
@@ -70,9 +68,7 @@ export class QuestionsController {
     @Param('id', { schema: uuidParamSchema }) id: string,
     @Body({ schema: publishQuestionSchema }) input: PublishQuestionRequestDto,
   ) {
-    return this.commandBus.execute(
-      new PublishQuestionCommand(id, input.published),
-    );
+    return this.commandBus.execute(new PublishQuestionCommand(id, input));
   }
 
   @Delete(':id')
