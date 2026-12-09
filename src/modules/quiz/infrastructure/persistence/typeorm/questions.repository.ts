@@ -35,12 +35,13 @@ export class TypeOrmQuestionsRepository implements QuestionsRepository {
     return affected === 1;
   }
 
-  findOne(id: string) {
+  async findOne(id: string) {
     return this.questions.findOneBy({ id });
   }
 
   async softDelete(id: string) {
-    const result = await this.questions.softDelete(id);
-    return !!result.affected;
+    const { affected } = await this.questions.softDelete(id);
+
+    return affected === 1;
   }
 }

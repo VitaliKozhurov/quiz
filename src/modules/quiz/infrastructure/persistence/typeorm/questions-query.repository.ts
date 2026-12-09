@@ -5,9 +5,9 @@ import {
   createPaginatedResult,
   toTypeOrmPaginationOptions,
 } from 'src/core/query';
-import { QuestionsQuery } from '../../../api/question.schemas';
 import { QuestionsQueryRepository } from '../../../application/ports/questions.query-repository';
 import { QuestionEntity } from '../../../domain/question.entity';
+import { GetQuestionsParams } from '../../../application/queries/get-questions';
 
 @Injectable()
 export class TypeOrmQuestionsQueryRepository implements QuestionsQueryRepository {
@@ -16,35 +16,50 @@ export class TypeOrmQuestionsQueryRepository implements QuestionsQueryRepository
     private readonly questions: Repository<QuestionEntity>,
   ) {}
 
-  async findAll(query: QuestionsQuery) {
+  async findAll(params: GetQuestionsParams) {
+    const {
+      bodySearchTerm,
+      publishedStatus,
+      sortBy,
+      sortDirection,
+      pageNumber,
+      pageSize,
+    } = params;
+
     const where: FindOptionsWhere<QuestionEntity> = {};
 
-    if (query.bodySearchTerm) {
-      where.body = ILike(`%${query.bodySearchTerm}%`);
+    if (bodySearchTerm) {
+      where.body = ILike(`%${bodySearchTerm}%`);
     }
 
-    if (query.publishedStatus !== 'all') {
-      where.published = query.publishedStatus === 'published';
+    if (publishedStatus !== 'all') {
+      where.published = publishedStatus === 'published';
     }
 
     const { skip, take } = toTypeOrmPaginationOptions({ pageNumber, pageSize });
 
-    const [items, totalCount] = await this.questions.findAndCount({
+    const result = await this.questions.findAndCount({
+      select: {
+        id: true,
+        body: true,
+        correctAnswers: true,
+        published: true,
+        createdAt: true,
+        updatedAt: true,
+      },
       where,
-      order: { [query.sortBy]: query.sortDirection },
-      ...toTypeOrmPaginationOptions(query),
+      withDeleted: false,
+      order: { [sortBy]: sortDirection },
+      skip,
+      take,
     });
-    return createPaginatedResult({
-      items: items.map((question) => ({
-        id: question.id,
-        body: question.body,
-        correctAnswers: question.correctAnswers,
-        published: question.published,
-        createdAt: question.createdAt.toISOString(),
-        updatedAt: question.updatedAt?.toISOString() ?? null,
-      })),
-      totalCount,
-      paginatedParams: query,
+
+    const paginatedResult = createPaginatedResult({
+      items: result[0],
+      totalCount: result[1],
+      paginatedParams: { pageNumber, pageSize },
     });
+
+    return paginatedResult;
   }
 }

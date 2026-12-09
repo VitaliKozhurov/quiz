@@ -1,15 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  DomainException,
-  DomainExceptionCode,
-} from 'src/core/exceptions';
+import { DomainException, DomainExceptionCode } from 'src/core/exceptions';
 import { QuestionsRepository } from '../../ports/questions.repository';
 import { DeleteQuestionCommand } from './delete-question.command';
 
 @CommandHandler(DeleteQuestionCommand)
-export class DeleteQuestionUseCase
-  implements ICommandHandler<DeleteQuestionCommand>
-{
+export class DeleteQuestionUseCase implements ICommandHandler<DeleteQuestionCommand> {
   constructor(private readonly questionsRepository: QuestionsRepository) {}
 
   async execute({ id }: DeleteQuestionCommand): Promise<void> {

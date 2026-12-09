@@ -1,16 +1,8 @@
-import { PaginatedResult } from 'src/core/query';
-import { QuestionsQuery } from '../../api/question.schemas';
+import {
+  GetQuestionsParams,
+  QuestionsListReadModel,
+} from '../queries/get-questions';
 
-export type QuestionReadModel = {
-  id: string;
-  body: string;
-  correctAnswers: string[];
-  published: boolean;
-  createdAt: string;
-  updatedAt: string | null;
-};
 export abstract class QuestionsQueryRepository {
-  abstract findAll(
-    query: QuestionsQuery,
-  ): Promise<PaginatedResult<QuestionReadModel>>;
+  abstract findAll(query: GetQuestionsParams): Promise<QuestionsListReadModel>;
 }

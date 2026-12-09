@@ -13,7 +13,7 @@ import {
 import { uuidParamSchema } from 'src/core/schemas';
 import { UseBasicAuth } from 'src/modules/auth/basic';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { GetQuestionsQuery } from '../application/queries/get-questions.query';
+import { GetQuestionsQuery } from '../application/queries/get-questions/get-questions.query';
 import {
   type GetQuestionsQueryDto,
   getQuestionsQuerySchema,
@@ -30,6 +30,7 @@ import { CreateQuestionCommand } from '../application/commands/create-question';
 import { UpdateQuestionCommand } from '../application/commands/update-question';
 import { PublishQuestionCommand } from '../application/commands/publish-question';
 import { DeleteQuestionCommand } from '../application/commands/delete-question';
+import { QuestionApiMapper } from './mappers/questions-api.mapper';
 
 @UseBasicAuth()
 @Controller('sa/quiz/questions')
@@ -40,10 +41,12 @@ export class QuestionsController {
   ) {}
 
   @Get()
-  findAll(
+  async findAll(
     @Query({ schema: getQuestionsQuerySchema }) query: GetQuestionsQueryDto,
   ) {
-    return this.queryBus.execute(new GetQuestionsQuery(query));
+    const result = await this.queryBus.execute(new GetQuestionsQuery(query));
+
+    return QuestionApiMapper.mapToViewList(result);
   }
 
   @Post()
