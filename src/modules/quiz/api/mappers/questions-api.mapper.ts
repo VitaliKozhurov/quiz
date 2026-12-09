@@ -11,7 +11,7 @@ export type QuestionView = {
   correctAnswers: string[];
   published: boolean;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null;
 };
 
 export type QuestionsListView = PaginatedResult<QuestionView>;
@@ -31,7 +31,7 @@ export class QuestionApiMapper {
       correctAnswers,
       published,
       createdAt: createdAt.toISOString(),
-      updatedAt: updatedAt.toISOString(),
+      updatedAt: updatedAt ? updatedAt.toISOString() : updatedAt,
     };
   }
 

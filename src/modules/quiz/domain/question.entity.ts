@@ -20,6 +20,7 @@ export class QuestionEntity extends BaseDbEntity {
 
     question.body = dto.body;
     question.correctAnswers = dto.correctAnswers;
+    question.updatedAt = null;
 
     return { question };
   }

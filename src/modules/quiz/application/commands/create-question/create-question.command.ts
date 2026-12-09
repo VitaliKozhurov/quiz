@@ -11,7 +11,7 @@ export type CreateQuestionReadModel = {
   correctAnswers: string[];
   published: boolean;
   createdAt: Date;
-  updatedAt: Date;
+  updatedAt: Date | null;
 };
 
 export class CreateQuestionCommand extends Command<CreateQuestionReadModel> {

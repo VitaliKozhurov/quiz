@@ -13,8 +13,9 @@ export class BaseDbEntity {
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamptz' })
-  updatedAt: Date;
+  @UpdateDateColumn({ type: 'timestamptz', nullable: true })
+  updatedAt: Date | null;
+
   // При repository.softRemove() или repository.softDelete() строка физически остаётся в БД, но в deletedAt записывается дата удаления.
   @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt: Date | null;

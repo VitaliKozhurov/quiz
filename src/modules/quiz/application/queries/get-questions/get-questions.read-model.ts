@@ -6,7 +6,7 @@ export type QuestionItemReadModel = {
   correctAnswers: string[];
   published: boolean;
   createdAt: Date;
-  updatedAt: Date;
+  updatedAt: Date | null;
 };
 
 export type QuestionsListReadModel = PaginatedResult<QuestionItemReadModel>;

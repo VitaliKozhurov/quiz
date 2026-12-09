@@ -50,10 +50,14 @@ export class QuestionsController {
   }
 
   @Post()
-  create(
+  async create(
     @Body({ schema: questionInputSchema }) input: QuestionInputRequestDto,
   ) {
-    return this.commandBus.execute(new CreateQuestionCommand(input));
+    const result = await this.commandBus.execute(
+      new CreateQuestionCommand(input),
+    );
+
+    return QuestionApiMapper.mapToView(result);
   }
 
   @Put(':id')
