@@ -18,8 +18,12 @@ import {
         password: configService.postgresPassword,
         database: configService.postgresDB,
         schema: 'public',
-        synchronize: configService.env === NodeEnv.DEVELOPMENT,
-        logging: configService.env === NodeEnv.DEVELOPMENT,
+        synchronize:
+          configService.env === NodeEnv.DEVELOPMENT ||
+          configService.env === NodeEnv.STAGING,
+        logging:
+          configService.env === NodeEnv.DEVELOPMENT ||
+          configService.env === NodeEnv.STAGING,
         migrations: ['migrations/*.js'],
         autoLoadEntities: true,
         entities: ['src/**/*.entity.js'],

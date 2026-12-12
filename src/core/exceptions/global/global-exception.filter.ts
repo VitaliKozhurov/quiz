@@ -26,7 +26,8 @@ export class GlobalHttpExceptionFilter implements ExceptionFilter {
   private buildResponseBody(requestUrl: string, message: string) {
     const nodeEnv = this.configService.env;
 
-    const isProduction = nodeEnv === NodeEnv.PRODUCTION;
+    const isProduction =
+      nodeEnv === NodeEnv.PRODUCTION || nodeEnv === NodeEnv.STAGING;
 
     if (isProduction) {
       return {

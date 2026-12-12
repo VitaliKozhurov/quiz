@@ -60,7 +60,8 @@ export class DomainHttpExceptionFilter implements ExceptionFilter {
   ) {
     const nodeEnv = this.configService.env;
 
-    const isProduction = nodeEnv === NodeEnv.PRODUCTION;
+    const isProduction =
+      nodeEnv === NodeEnv.PRODUCTION || nodeEnv === NodeEnv.STAGING;
 
     if (isProduction) {
       return {
