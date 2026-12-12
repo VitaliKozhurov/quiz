@@ -5,9 +5,9 @@ import {
   createPaginatedResult,
   toTypeOrmPaginationOptions,
 } from 'src/core/query';
-import { QuestionsQueryRepository } from '../../../application/ports/questions.query-repository';
-import { QuestionEntity } from '../../../domain/question.entity';
-import { GetQuestionsParams } from '../../../application/queries/get-questions';
+import { QuestionsQueryRepository } from '../../../../application/ports/questions.query-repository';
+import { QuestionEntity } from '../../../../domain/question.entity';
+import { GetQuestionsParams } from '../../../../application/queries/get-questions';
 
 @Injectable()
 export class TypeOrmQuestionsQueryRepository implements QuestionsQueryRepository {

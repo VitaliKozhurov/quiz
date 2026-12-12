@@ -12,5 +12,7 @@ export abstract class QuestionsRepository {
 
   abstract findOne(id: string): Promise<QuestionEntity | null>;
 
+  abstract findRandomPublishedQuestions(): Promise<QuestionEntity[]>;
+
   abstract softDelete(id: string): Promise<boolean>;
 }

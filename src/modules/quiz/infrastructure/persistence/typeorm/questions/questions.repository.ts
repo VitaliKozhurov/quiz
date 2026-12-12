@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
-import { QuestionsRepository } from '../../../application/ports/questions.repository';
-import { QuestionEntity } from '../../../domain/question.entity';
+import { QuestionsRepository } from '../../../../application/ports/questions.repository';
+import { QuestionEntity } from '../../../../domain/question.entity';
 
 @Injectable()
 export class TypeOrmQuestionsRepository implements QuestionsRepository {
@@ -37,6 +37,15 @@ export class TypeOrmQuestionsRepository implements QuestionsRepository {
 
   async findOne(id: string) {
     return this.questions.findOneBy({ id });
+  }
+
+  findRandomPublishedQuestions(): Promise<QuestionEntity[]> {
+    return this.questions
+      .createQueryBuilder('question')
+      .where('question.published = :published', { published: true })
+      .orderBy('RANDOM()')
+      .take(5)
+      .getMany();
   }
 
   async softDelete(id: string) {
