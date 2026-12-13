@@ -64,59 +64,19 @@ export class ConnectGameUseCase implements ICommandHandler<ConnectGameCommand> {
         });
       }
 
-      const firstPlayer = await this.gamePlayersRepository.findFirstPlayer(
-        game.id,
-      );
-
-      if (!firstPlayer) {
-        throw new DomainException({
-          code: DomainExceptionCode.INTERNAL_SERVER_ERROR,
-          message: 'First game player not found',
-        });
-      }
-
-      return {
-        id: game.id,
-        firstPlayerProgress: this.getPlayerProgress(firstPlayer),
-        secondPlayerProgress: this.getPlayerProgress(secondPlayer),
-        questions: gameQuestions,
-        status: activatedGame.status,
-        pairCreatedDate: activatedGame.createdAt,
-        startGameDate: activatedGame.startedAt,
-        finishGameDate: activatedGame.finishedAt,
-      };
+      return activatedGame.id;
     }
 
     const { newGame } = GameEntity.createGame();
+    const savedGame = await this.gamesRepository.save(newGame);
 
     const { gamePlayer } = GamePlayerEntity.createPlayer({
-      gameId: newGame.id,
+      gameId: savedGame.id,
       userId: userId,
       position: 1,
     });
 
-    await this.gamesRepository.save(newGame);
     await this.gamePlayersRepository.save(gamePlayer);
-
-    return {
-      id: newGame.id,
-      firstPlayerProgress: this.getPlayerProgress(gamePlayer),
-      secondPlayerProgress: null,
-      questions: null,
-      status: newGame.status,
-      pairCreatedDate: newGame.createdAt,
-      startGameDate: newGame.startedAt,
-      finishGameDate: newGame.finishedAt,
-    };
-  }
-
-  private getPlayerProgress(player: GamePlayerEntity) {
-    const progress = {
-      answers: [],
-      player: { id: player.userId, login: player.user.login },
-      score: 0,
-    };
-
-    return progress;
+    return savedGame.id;
   }
 }

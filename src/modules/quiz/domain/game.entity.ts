@@ -18,12 +18,16 @@ export class GameEntity extends BaseDbEntity {
   @Column({ type: 'timestamptz', nullable: true })
   finishedAt: Date | null;
 
+  @Column({ type: 'uuid', nullable: true })
+  firstFinishedPlayerId: string | null;
+
   static createGame() {
     const newGame = new GameEntity();
 
     newGame.status = GameStatus.Pending;
     newGame.startedAt = null;
     newGame.finishedAt = null;
+    newGame.firstFinishedPlayerId = null;
 
     return { newGame };
   }

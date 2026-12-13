@@ -26,10 +26,19 @@ import { ConnectGameUseCase } from './application/commands/connect-game';
 import { GamesRepository } from './application/ports/games.repository';
 import { GamePlayersRepository } from './application/ports/game-players.repository';
 import { GameQuestionsRepository } from './application/ports/game-questions.repository';
+import { GamesQueryRepository } from './application/ports/games.query-repository';
+import { TypeOrmGamesQueryRepository } from './infrastructure/persistence/typeorm/games/games-query.repository';
+import { GetGameHandler } from './application/queries/get-game/get-game.query-handler';
+import { GetCurrentGameHandler } from './application/queries/get-current-game/get-current-game.query-handler';
+import { GameAnswerEntity } from './domain/game-answer.entity';
+import { GameAnswersRepository } from './application/ports/game-answers.repository';
+import { TypeOrmGameAnswersRepository } from './infrastructure/persistence/typeorm/games/game-answers.repository';
+import { AnswerGameUseCase } from './application/commands/answer-game/answer-game.usecase';
 
-const queryHandlers = [GetQuestionsHandler];
+const queryHandlers = [GetQuestionsHandler, GetGameHandler, GetCurrentGameHandler];
 
 const commandHandlers = [
+  AnswerGameUseCase,
   ConnectGameUseCase,
   CreateQuestionUseCase,
   UpdateQuestionUseCase,
@@ -46,10 +55,13 @@ const commandHandlers = [
       GameEntity,
       GamePlayerEntity,
       GameQuestionEntity,
+      GameAnswerEntity,
     ]),
   ],
   controllers: [QuestionsController, GameController],
   providers: [
+    { provide: GameAnswersRepository, useClass: TypeOrmGameAnswersRepository },
+    { provide: GamesQueryRepository, useClass: TypeOrmGamesQueryRepository },
     {
       provide: GameQuestionsRepository,
       useClass: TypeOrmGameQuestionsRepository,
