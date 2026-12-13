@@ -10,7 +10,6 @@ export class TestsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteAll() {
     const entities = this.dataSource.entityMetadatas;
-    console.log('HERE', entities);
 
     for (const entity of entities) {
       const repository = this.dataSource.getRepository(entity.name);
